@@ -1,0 +1,196 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentacion | Areas Clasificadas</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <script src="https://picture-search.skywork.ai/aippt/static/tailwindcss.com"></script>
+  <style>
+    :root { --amber-800: #92400e; --amber-600: #d97706; --amber-50: #fffbeb; --amber-100: #fef3c7; }
+    body { margin: 0; min-height: 100vh; background: radial-gradient(circle at top right, rgba(255, 183, 94, 0.18), rgba(255,255,255,0)), linear-gradient(135deg, var(--amber-50), var(--amber-100)); color: #78350f; font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+    .deck-shell { position: relative; width: 100%; aspect-ratio: 16 / 9; background: linear-gradient(135deg, #fff7ed, #fef3c7); border: 1px solid rgba(146, 64, 14, 0.15); border-radius: 24px; overflow: hidden; box-shadow: 0 25px 60px rgba(0,0,0,0.12); }
+    .deck-shell.fullscreened { width: 100vw; height: 100vh; max-width: 100vw; max-height: 100vh; aspect-ratio: auto; border-radius: 0; box-shadow: none; border: 0; }
+    .slide-frame { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; border: 0; opacity: 0; pointer-events: none; transition: opacity 480ms ease, transform 480ms ease; transform: translate(-50%,-50%) scale(var(--slide-scale, 0.98)); background: transparent; transform-origin: center center; }
+    .slide-frame.active { opacity: 1; pointer-events: auto; transform: translate(-50%,-50%) scale(var(--slide-scale, 1)); z-index: 2; }
+    .control-btn { position: absolute; top: 50%; transform: translateY(-50%); width: 50px; height: 50px; border-radius: 9999px; background: rgba(255, 255, 255, 0.78); color: #92400e; border: 1px solid rgba(146, 64, 14, 0.2); display: grid; place-items: center; box-shadow: 0 8px 25px rgba(0,0,0,0.12); transition: all 180ms ease; backdrop-filter: blur(6px); z-index: 6; }
+    .control-btn:hover { transform: translateY(-50%) scale(1.05); box-shadow: 0 12px 30px rgba(0,0,0,0.18); }
+    .control-btn:active { transform: translateY(-50%) scale(0.97); }
+    .control-btn.left { left: 14px; }
+    .control-btn.right { right: 14px; }
+    .glass { background: rgba(255, 255, 255, 0.8); border: 1px solid rgba(146, 64, 14, 0.12); box-shadow: 0 10px 35px rgba(0,0,0,0.08); border-radius: 14px; backdrop-filter: blur(8px); }
+    .progress-rail { height: 8px; background: rgba(146, 64, 14, 0.12); border-radius: 9999px; overflow: hidden; }
+    .progress-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #f97316, #b91c1c); transition: width 300ms ease; }
+    .dot { width: 12px; height: 12px; border-radius: 9999px; background: rgba(146, 64, 14, 0.2); transition: transform 200ms ease, background 200ms ease; }
+    .dot.active { background: linear-gradient(135deg, #d97706, #b91c1c); transform: scale(1.1); }
+    .floating { position: absolute; border-radius: 9999px; filter: blur(60px); opacity: 0.14; }
+    .floating.one { width: 320px; height: 320px; background: #f97316; top: -60px; right: -80px; }
+    .floating.two { width: 280px; height: 280px; background: #fbbf24; bottom: -80px; left: -60px; }
+  </style>
+</head>
+<body>
+  <main id="layout" class="max-w-7xl mx-auto px-6 py-8 flex flex-col gap-6">
+    <header class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <p class="text-xs uppercase tracking-[0.2em] text-amber-700 font-semibold">Presentacion</p>
+        <h1 class="text-2xl font-bold text-amber-900">Areas Clasificadas e Iluminacion Industrial</h1>
+        <p class="text-sm text-amber-700">Usa las flechas, A y D, o barra espaciadora para avanzar. Auto-play opcional.</p>
+      </div>
+      <div class="glass flex items-center gap-2 px-3 py-2 text-sm text-amber-800">
+        <i class="fas fa-bolt text-amber-600"></i>
+        <span>Deck dinamico | 8 diapositivas</span>
+      </div>
+    </header>
+
+    <section class="deck-shell" id="deck">
+      <div class="floating one"></div>
+      <div class="floating two"></div>
+      <div id="frameWrap" class="w-full h-full relative"></div>
+      <button class="control-btn left" id="prevBtn" aria-label="Anterior"><i class="fas fa-arrow-left"></i></button>
+      <button class="control-btn right" id="nextBtn" aria-label="Siguiente"><i class="fas fa-arrow-right"></i></button>
+      <div class="absolute top-4 right-4 flex items-center gap-2 z-10 pointer-events-auto">
+        <button id="autoBtn" class="glass px-3 py-2 text-sm font-semibold text-amber-800 flex items-center gap-2"><i class="fas fa-play"></i><span>Auto</span></button>
+        <button id="fullBtn" aria-label="Pantalla completa" class="glass px-3 py-2 text-sm font-medium text-amber-800 flex items-center gap-2"><i class="fas fa-expand"></i><span>Pantalla completa</span></button>
+      </div>
+    </section>
+
+    <footer class="flex flex-col gap-3">
+      <div class="flex items-center gap-3">
+        <div class="progress-rail flex-1">
+          <div id="progressBar" class="progress-bar"></div>
+        </div>
+        <div id="counter" class="text-sm font-semibold text-amber-900">1 / 8</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="dots" class="flex items-center gap-2"></div>
+        <div class="text-xs text-amber-700">Consejo: arrastra o desliza (touch) para cambiar.</div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const pages = ['page_1.html','page_2.html','page_3.html','page_4.html','page_5.html','page_6.html','page_7.html','page_8.html'];
+    const BASE_W = 1280;
+    const BASE_H = 720;
+    const wrap = document.getElementById('frameWrap');
+    const progress = document.getElementById('progressBar');
+    const counter = document.getElementById('counter');
+    const dotsWrap = document.getElementById('dots');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const autoBtn = document.getElementById('autoBtn');
+    const fullBtn = document.getElementById('fullBtn');
+    let current = 0;
+    let timer = null;
+    let isAuto = false;
+    let touchStartX = 0;
+
+    // Build frames and dots
+    const frames = pages.map((src, idx) => {
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      frame.loading = 'lazy';
+      frame.className = 'slide-frame' + (idx === 0 ? ' active' : '');
+      frame.setAttribute('title', 'Diapositiva ' + (idx + 1));
+      wrap.appendChild(frame);
+
+      const dot = document.createElement('button');
+      dot.className = 'dot' + (idx === 0 ? ' active' : '');
+      dot.setAttribute('aria-label', 'Ir a diapositiva ' + (idx + 1));
+      dot.addEventListener('click', () => showSlide(idx));
+      dotsWrap.appendChild(dot);
+      return frame;
+    });
+
+    function showSlide(nextIndex) {
+      const total = frames.length;
+      if (nextIndex < 0) nextIndex = total - 1;
+      if (nextIndex >= total) nextIndex = 0;
+      frames[current].classList.remove('active');
+      frames[nextIndex].classList.add('active');
+      dotsWrap.children[current].classList.remove('active');
+      dotsWrap.children[nextIndex].classList.add('active');
+      current = nextIndex;
+      const pct = ((current + 1) / total) * 100;
+      progress.style.width = pct + '%';
+      counter.textContent = (current + 1) + ' / ' + total;
+      if (isAuto) restartAuto();
+    }
+
+    function prev() { showSlide(current - 1); }
+    function next() { showSlide(current + 1); }
+
+    function startAuto() {
+      if (timer) return;
+      timer = setInterval(next, 8000);
+      autoBtn.classList.add('bg-amber-100');
+      autoBtn.querySelector('i').className = 'fas fa-pause';
+      autoBtn.querySelector('span').textContent = 'Auto ON';
+      isAuto = true;
+    }
+
+    function stopAuto() {
+      clearInterval(timer); timer = null;
+      autoBtn.classList.remove('bg-amber-100');
+      autoBtn.querySelector('i').className = 'fas fa-play';
+      autoBtn.querySelector('span').textContent = 'Auto';
+      isAuto = false;
+    }
+
+    function toggleAuto() { isAuto ? stopAuto() : startAuto(); }
+    function restartAuto() { stopAuto(); startAuto(); }
+
+    function toggleFull() {
+      const deck = document.getElementById('deck');
+      if (!document.fullscreenElement) {
+        deck.requestFullscreen().catch(()=>{});
+      } else {
+        document.exitFullscreen().catch(()=>{});
+      }
+    }
+
+    // Events
+    prevBtn.addEventListener('click', () => { stopAuto(); prev(); });
+    nextBtn.addEventListener('click', () => { stopAuto(); next(); });
+    autoBtn.addEventListener('click', toggleAuto);
+    fullBtn.addEventListener('click', toggleFull);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { stopAuto(); next(); }
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { stopAuto(); prev(); }
+      if (e.key === ' ') { e.preventDefault(); toggleAuto(); }
+    });
+
+    wrap.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; }, { passive: true });
+    wrap.addEventListener('touchend', (e) => {
+      const delta = e.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(delta) > 40) { stopAuto(); delta < 0 ? next() : prev(); }
+    });
+
+    document.addEventListener('visibilitychange', () => { if (document.hidden) stopAuto(); });
+
+    function resizeFrames() {
+      const deck = document.getElementById('deck');
+      const scale = Math.min(deck.clientWidth / BASE_W, deck.clientHeight / BASE_H);
+      frames.forEach(f => f.style.setProperty('--slide-scale', scale || 1));
+    }
+
+    window.addEventListener('resize', resizeFrames);
+    document.addEventListener('fullscreenchange', () => {
+      const deck = document.getElementById('deck');
+      const layout = document.getElementById('layout');
+      const isFull = Boolean(document.fullscreenElement);
+      deck.classList.toggle('fullscreened', isFull);
+      layout.style.maxWidth = isFull ? '100vw' : '';
+      layout.style.padding = isFull ? '0' : '';
+      layout.style.margin = isFull ? '0' : '';
+      document.body.style.background = isFull ? '#151515' : '';
+      resizeFrames();
+    });
+
+    // Initial sizing
+    resizeFrames();
+  </script>
+</body>
+</html>
+
